@@ -1,10 +1,10 @@
 """Training / evaluation report: figures, tables and a self-contained HTML + Markdown report for a set of runs.
 
-    python -m physiworld_uav.evaluation.report --tags v05 v06 --out outputs/reports/training_compare_v05_v06 \\
-        [--eval outputs/eval] [--resources outputs/reports/training_compare_v05_v06]
+    python -m physiworld_uav.evaluation.report --tags v05 v06 --out outputs/reports/comparisons/training_compare_v05_v06 \\
+        [--eval outputs/eval] [--resources outputs/reports/comparisons/training_compare_v05_v06]
 
 Reads, per tag and model kind, ``outputs/experiments/<tag>_<kind>/`` (``metrics.jsonl``, ``summary.json``, ``provenance.json``,
-``config.yaml``), the resource samples written by ``scripts/resource_sampler.py`` (``resource_samples.csv``, ``gpu_samples.csv``)
+``config.yaml``), the resource samples written by ``training/resource_sampler.py`` (``resource_samples.csv``, ``gpu_samples.csv``)
 and the evaluation JSON files of ``evaluation.run`` (``<eval>/<tag>.json`` and ``<eval>/<tag>_on_<other>.json`` for cross-evaluation).
 Writes ``figures/*.png``, ``tables/*.csv``, ``REPORT.md`` and ``report.html`` (images embedded). Anything missing is skipped and
 said so in the report. Colour follows the entity (first tag blue, second orange) and uses the validated reference palette.

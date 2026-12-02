@@ -688,7 +688,7 @@ def fig_heat_attitude():
 
 
 # ======================================================================= data-quality figures (house style, same content as the quality report)
-QUALITY_JSON = ROOT / "outputs/reports/physiworld_pilot_v7_quality/quality.json"
+QUALITY_JSON = ROOT / "outputs/reports/datasets/physiworld_pilot_v7_v0.7.0/quality/quality.json"
 GCOL = {"train": "#7f8c99", "ID (val/test)": "#0072B2", "OOD": "#E69F00", "physics check": "#009E73", "OOD magnitude": "#D55E00", "OOD other": "#CC79A7"}
 
 def _quality():
