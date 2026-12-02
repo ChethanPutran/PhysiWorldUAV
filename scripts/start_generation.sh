@@ -11,7 +11,7 @@
 # --port N   page port (default: first free port in 8777-8799)
 #
 # What it starts:
-#   1. generation:  scripts/generate_until_complete.sh experiment=<name> inside the container
+#   1. generation:  python -m physiworld_uav.experiments.until_complete experiment=<name> inside the container
 #                   (restarts with --resume after a crash, skips episodes already written)
 #   2. status page: physiworld_uav.visualization.dataset_report --serve  (follows index.json live)
 # Logs (all in <repo>/logs/, timestamped, git-ignored):
@@ -54,7 +54,7 @@ done
 PID_FILE="$LOG_DIR/${EXP}_server.pid"; PORT_FILE="$LOG_DIR/${EXP}_server.port"; NOTIFY_PID="$LOG_DIR/${EXP}_notify.pid"
 notify_pid() { [ -f "$NOTIFY_PID" ] && kill -0 "$(cat "$NOTIFY_PID")" 2>/dev/null && cat "$NOTIFY_PID" || true; }
 server_pid() { [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null && cat "$PID_FILE" || true; }
-gen_running() { docker exec "$CONTAINER" pgrep -f "generate_until_complete.sh|experiments.generate run" >/dev/null 2>&1; }
+gen_running() { docker exec "$CONTAINER" pgrep -f "experiments.until_complete|experiments.generate run" >/dev/null 2>&1; }
 port_busy() { ss -ltnH "sport = :$1" 2>/dev/null | grep -q .; }
 
 dataset_dirs() {                                   # sets DS_CONT and DS_HOST from the experiment config
@@ -97,7 +97,7 @@ if [ "$MODE" = stop ]; then
   else log INFO "status page was not running"; fi
   if [ -n "$(notify_pid)" ]; then kill "$(cat "$NOTIFY_PID")" && log INFO "notifier stopped"; rm -f "$NOTIFY_PID"; fi
   if gen_running; then
-    docker exec "$CONTAINER" pkill -f generate_until_complete.sh || true     # wrapper first, so it does not restart the generator
+    docker exec "$CONTAINER" pkill -f experiments.until_complete || true     # wrapper first, so it does not restart the generator
     docker exec "$CONTAINER" pkill -f "experiments.generate run" || true
     log INFO "generation stopped (episodes already written are kept; restart with this script to resume)"
   else log INFO "generation was not running"; fi
@@ -120,7 +120,7 @@ dataset_dirs
 log INFO "dataset directory: $DS_HOST"
 
 log INFO "starting generation in container '$CONTAINER' -> $GEN_LOG"
-docker exec -d "$CONTAINER" bash -c "cd $CROOT && source omnidrones_env/bin/activate && export PYTHONPATH=\$PWD/src:\$PYTHONPATH && scripts/generate_until_complete.sh experiment=$EXP > logs/$(basename "$GEN_LOG") 2>&1"
+docker exec -d "$CONTAINER" bash -c "cd $CROOT && source omnidrones_env/bin/activate && export PYTHONPATH=\$PWD/src:\$PYTHONPATH && python -m physiworld_uav.experiments.until_complete experiment=$EXP > logs/$(basename "$GEN_LOG") 2>&1"
 sleep 5
 if ! gen_running; then
   log ERROR "generation exited right away; last log lines:"; tail -n 15 "$GEN_LOG" 2>/dev/null | tee -a "$LAUNCH_LOG" || true; exit 1

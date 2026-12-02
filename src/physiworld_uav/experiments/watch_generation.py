@@ -2,14 +2,9 @@
 """Print an event line when something changes in a parallel generation (for a monitor): worker count changes, a worker log with a fatal
 error, progress every 20 minutes, completion. Quiet otherwise.
 
-    python3 scripts/watch_generation.py data/datasets/physiworld_pilot_v7_v0.7.0 --experiment pilot_v7 --workers 9
+    PYTHONPATH=src python3 -m physiworld_uav.experiments.watch_generation data/datasets/physiworld_pilot_v7_v0.7.0 --experiment pilot_v7 --workers 9
 """
 from __future__ import annotations
-
-import sys
-from pathlib import Path as _P
-
-sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "src"))
 
 import argparse
 import glob

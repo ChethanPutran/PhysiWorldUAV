@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run a list of training jobs on several GPUs (several jobs per GPU), resumable. Run INSIDE the container.
 
-    python scripts/run_sweep.py --jobs outputs/sweeps/<tag>/jobs.json --gpus 0,1,2 --per-gpu 3
+    python -m physiworld_uav.experiments.sweep --jobs outputs/sweeps/<tag>/jobs.json --gpus 0,1,2 --per-gpu 3
 
 jobs.json: a list of {"name", "dataset", "model", "configs": [yaml...], "sets": ["key=value"...]}. A job whose
 outputs/experiments/<name>/summary.json already exists is skipped (so the script can be restarted). Output of each job:

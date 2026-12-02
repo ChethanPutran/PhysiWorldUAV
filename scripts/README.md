@@ -9,7 +9,7 @@ scripts/start_generation.sh pilot --stop           # stop both; written episodes
 
 What it does
 1. Pre-checks. It checks that the container is up and that no generation or pagedy running. It also works out the dataset folder from the experiment config.
-2. Generation. It starts generate_until_complete.sh detached inside the container, so closing SSH doesn't stop it. It then checks the process is still alive after 5 seconds.
+2. Generation. It starts `experiments.until_complete` detached inside the container, so closing SSH doesn't stop it. It then checks the process is still alive after 5 seconds.
 3. Plan. It waits until the plan (manifest.jsonl) exists, so the page has someth
 4. Status page. It starts the page detached on the first free port from 8777 to 8799, or the port you pass, and checks that it answers.
 5. Summary. It prints the log paths and the address to open, which is an SSH tun with --public.

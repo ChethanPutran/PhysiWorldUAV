@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sample the resource use of running training processes (host side, stdlib only).
 
-    python3 scripts/resource_sampler.py --out outputs/reports/training_compare_v05_v06 [--interval 2]
+    PYTHONPATH=src python3 -m physiworld_uav.training.resource_sampler --out outputs/reports/comparisons/training_compare_v05_v06 [--interval 2]
 
 Every ``interval`` seconds, for every process whose command line contains ``physiworld_uav.training.run``:
   CPU % (from /proc/<pid>/stat deltas), resident memory and its kernel-tracked peak (VmRSS, VmHWM), GPU memory used by the process

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Estimate the training time of a larger dataset (e.g. Run 6) from measured runs (outputs/experiments/<run>/metrics.jsonl).
 
-    python3 scripts/estimate_training_time.py --runs v06_b2 v06_b3 ... [--train-episodes 190 630 1900] [--md out.md]
+    python3 -m physiworld_uav.training.estimate --runs v06_b2 v06_b3 ... [--train-episodes 190 630 1900] [--md out.md]
 
 Measured per run: epochs, training seconds (epoch_s: forward/backward over all training windows of one epoch), validation seconds
 (wall_s - epoch_s when the run recorded resources, else not available), number of training episodes (from the log line, or

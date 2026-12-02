@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Stop generation workers right after they finish an episode (so that no work in progress is lost). Run on the HOST.
 
-    python3 scripts/stop_after_episode.py data/datasets/physiworld_pilot_v7_v0.7.0 --experiment pilot_v7 --workers all
-    python3 scripts/stop_after_episode.py ... --workers 0,3,6 [--dry-run]
+    PYTHONPATH=src python3 -m physiworld_uav.experiments.stop_after_episode data/datasets/physiworld_pilot_v7_v0.7.0 --experiment pilot_v7 --workers all
+    PYTHONPATH=src python3 -m physiworld_uav.experiments.stop_after_episode ... --workers 0,3,6 [--dry-run]
 
 For every selected worker it waits until the worker writes a new episode (its ``index.workerNN.json`` changes), then immediately sends SIGTERM,
 and SIGKILL after --grace seconds if the Isaac process has not exited. At that moment the next episode has just started, so nothing half
