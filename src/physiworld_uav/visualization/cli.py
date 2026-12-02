@@ -13,6 +13,7 @@ Commands (details and examples in README.md next to this file):
     figures      all figures of the report and slides (pdf + png [+ jpg]); reusable for later reports (see report_figures.py)
     figure-data  data for those figures that needs the HDF5 shards or checkpoints (container)
     tables       LaTeX tables computed from the evaluation files and the datasets (main results, dataset statistics)
+    render-video annotated videos: open-loop predictions of each model next to the real Isaac Sim run, for OOD evaluation episodes (container, GPU)
 
 Every command passes its remaining arguments to the module that implements it; ``<command> --help`` shows them.
 """
@@ -32,6 +33,7 @@ COMMANDS = {
     "figures": ("physiworld_uav.visualization.report_figures", []),
     "figure-data": ("physiworld_uav.visualization.figure_data", []),
     "tables": ("physiworld_uav.visualization.report_tables", []),
+    "render-video": ("physiworld_uav.visualization.render_video", []),
 }
 
 

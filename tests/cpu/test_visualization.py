@@ -210,7 +210,7 @@ def test_cli_dispatch_and_help(capsys):
     import pytest
     from physiworld_uav.visualization.cli import COMMANDS, main
     main(["--help"])
-    assert "generation" in capsys.readouterr().out and set(COMMANDS) == {"generation", "report", "progress", "training", "plan", "wind", "trajectories", "evaluation"}
+    assert "generation" in capsys.readouterr().out and set(COMMANDS) == {"generation", "report", "progress", "training", "plan", "wind", "trajectories", "evaluation", "figures", "figure-data", "tables", "render-video"}
     with pytest.raises(SystemExit):
         main(["nonsense"])
 
