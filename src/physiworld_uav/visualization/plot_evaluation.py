@@ -1,7 +1,7 @@
 """Figures of evaluation results (the JSON files written by ``physiworld_uav.evaluation.run``). Pure numpy/matplotlib.
 
     python -m physiworld_uav.visualization evaluation --json outputs/eval/st_v07_c0.json outputs/eval/st_v07_c1.json \\
-        outputs/eval/st_v07_c2.json --out outputs/reports/evaluation_v7 [--rename st_v07_=] [--models b1 st_v07_b3_s0 ...]
+        outputs/eval/st_v07_c2.json --out outputs/reports/evaluation/physiworld_pilot_v7_v0.7.0/stage1 [--rename st_v07_=] [--models b1 st_v07_b3_s0 ...]
 
 Several JSON files are merged (model names must be distinct). Writes in ``--out``:
   error_vs_horizon.png  position RMSE against rollout length, one panel per role, one line per model (log axis)

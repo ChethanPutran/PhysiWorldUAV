@@ -17,6 +17,7 @@ python -m physiworld_uav.visualization <command> [options]      # needs PYTHONPA
 | `trajectories` | Actual vs predicted trajectories per episode (top view, altitude, error vs time); wind speed (magnitude) and azimuth (direction) in the legend and a wind arrow; `summary.png` = error vs wind speed / azimuth per role | torch, checkpoints (container) |
 | `figures` | **All figures of the report and slides** (error accumulation, coverage, wind, domain randomisation, counterfactuals, IMU, dataset versions, training curves, error vs horizon, ID vs OOD, severity, error distribution, qualitative and failure cases, architecture and training/imagination diagrams, timeline). Writes pdf + png (+ jpg, svg) per figure to `outputs/figures`; `--only`, `--out`, `--formats`, `--copy-to`, `--list` | numpy, matplotlib; cached data from `figure-data` |
 | `figure-data` | Extracts what the figures need from the HDF5 shards and checkpoints (rollouts, coverage, wind series, IMU, counterfactual siblings, per-episode errors) into `outputs/figure_cache` | torch, h5py, checkpoints (container) |
+| `render-video` | **Annotated videos**: the real Isaac Sim run of an OOD evaluation episode with every model's open-loop prediction drawn as a coloured ghost quadrotor and path (1 s rollouts restarted from the true state every second), true path, wind speed/azimuth/elevation, running position error per model, world-frame gizmo; mp4 per episode plus `selection.jsonl` and `render_log.json` (replay vs stored episode) | torch, h5py, checkpoints, Isaac Sim, GPU (container) |
 | `tables` | LaTeX tables computed from the evaluation files and datasets (main results, dataset statistics) | numpy |
 | `evaluation` | Figures from evaluation JSON files: error vs horizon per role, model x role heatmaps (position, attitude), OOD gap | numpy, matplotlib |
 
@@ -51,7 +52,7 @@ What the page shows (it polls every 5 s; the plan itself is embedded, so it work
 * **Resources** (`/stats.json`, read from `/proc`, `nvidia-smi` and the dataset folder): dataset size on disk and the projected final size, free space, host load, RAM of our workers and available RAM, per-GPU utilisation / memory / temperature / power, per worker PID, GPU, RAM, CPU %, threads, GPU memory, episodes, episodes per hour, disk.
 * **Per-episode progress**: *Now running*, *Progress* (`112 / 200 steps (56 %)`) and *On it / typical* (time on the current episode / mean time per episode). The exact step needs the worker to write `progress.workerNN.json` (generators started after 2026-11-26 do, once per second). For older workers the page estimates the percentage from the time since the worker's last finished episode and marks it `(estimate)`.
 
-To stop a worker without losing work: `scripts/stop_after_episode.py <dataset> --experiment <name> --workers 0,3,6` waits for each worker to finish its current episode, then stops it. Restart with the **same** worker count (see `HANDOFF.md`).
+To stop a worker without losing work: `experiments/stop_after_episode.py <dataset> --experiment <name> --workers 0,3,6` waits for each worker to finish its current episode, then stops it. Restart with the **same** worker count (see `HANDOFF.md`).
 
 Terminal alternative (no browser): `python3 -m physiworld_uav.visualization progress <dataset> --watch 60`.
 
@@ -62,7 +63,7 @@ scripts/start_report_server.sh training outputs/sweeps/fix_v1             # port
 ssh -L 3001:127.0.0.1:60194 <user>@<server>   ->   http://localhost:3001/live.html
 ```
 
-Reads `<sweep>/status.json` (written by `scripts/run_sweep.py`) and each run's `outputs/experiments/<run>/metrics.jsonl`. Four charts per selection (training rollout loss, validation error at the validation horizon, one-step validation error, seconds per epoch), selectors for model / dataset / running only, log or linear scale, one colour per variant (dashed = seed 1, dotted = seed 2), and a table with state, GPU, epoch, horizon, time per epoch and per episode, windows/s, CPU, RAM and GPU memory. Terminal version (needs a real terminal; the screen is redrawn in place): `python3 -m physiworld_uav.visualization.live_training --sweep <dir>`; one snapshot with `--once`.
+Reads `<sweep>/status.json` (written by `experiments/sweep.py`) and each run's `outputs/experiments/<run>/metrics.jsonl`. Four charts per selection (training rollout loss, validation error at the validation horizon, one-step validation error, seconds per epoch), selectors for model / dataset / running only, log or linear scale, one colour per variant (dashed = seed 1, dotted = seed 2), and a table with state, GPU, epoch, horizon, time per epoch and per episode, windows/s, CPU, RAM and GPU memory. Terminal version (needs a real terminal; the screen is redrawn in place): `python3 -m physiworld_uav.visualization.live_training --sweep <dir>`; one snapshot with `--once`.
 
 ## 3. Plots
 
@@ -70,7 +71,7 @@ Run inside the container (they need numpy and matplotlib; `wind` also h5py):
 
 ```
 docker exec isaac-sim bash -c 'cd /workspace/PhysiWorldUAV && source omnidrones_env/bin/activate && export PYTHONPATH=$PWD/src:$PYTHONPATH && \
-  python -m physiworld_uav.visualization plan --dataset data/datasets/physiworld_pilot_v7_v0.7.0 --out outputs/reports/data_distribution_v7'
+  python -m physiworld_uav.visualization plan --dataset data/datasets/physiworld_pilot_v7_v0.7.0 --out outputs/reports/datasets/physiworld_pilot_v7_v0.7.0/plan_distribution'
 ```
 
 * `plan` (manifest only, also for a dataset that is not generated yet): `figures/1_sizes_per_role.png`, `2_wind.png` (mean / peak speed by role with the ID and OOD limits, azimuth, elevation, profile types), `3_vehicle_factors.png`, `4_scenarios_modes.png`, `5_initial_conditions.png`, `tables/per_role.csv`. Options `--id-peak-limit` and `--ood-peak-limit` draw the limits.
@@ -95,3 +96,19 @@ python -m physiworld_uav.visualization tables --out report/auto_tables.tex
 ```
 
 Each figure is one function `fig_<name>` in `report_figures.py` (style, palette and `save()` at the top); to add a figure, write a function that draws and calls `save(fig, "<name>")`. For a new dataset version pass `--dataset data/datasets/<name>` and change the model names in `figure_data.py` (`KV_MODELS`).
+
+## Videos of predictions next to the real simulation
+
+```
+docker exec isaac-sim bash -c 'cd /workspace/PhysiWorldUAV && source omnidrones_env/bin/activate && export PYTHONPATH=$PWD/src:$PYTHONPATH OMP_NUM_THREADS=4 && \
+  python -u -m physiworld_uav.visualization render-video --dataset data/datasets/<v7> \
+    --models b1_kv b2=<ckpt> b3=<ckpt> b4_rw=<ckpt> --per-template 1 --out outputs/video/<name> \
+    --/renderer/multiGpu/enabled=false --/renderer/activeGpu=0 --/physics/cudaDevice=0'
+```
+
+* **Selection:** `--roles` (default: the six OOD test roles) and `--per-template 1|2` pick that many episodes of every scenario template and role, spread over the wind speed; `--manifest <subset.jsonl>` renders exactly the rows of a manifest subset (the written `selection.jsonl` can be reused). Episodes that are not model-ready (for example the attitude-mode scenarios) are skipped. `--select-only` writes the selection and stops.
+* **Camera:** `--camera iso` (default; chase camera with a fixed isometric direction; `--cam-elevation` 50, `--cam-azimuth` 225, `--cam-distance` 3.0), `overview` (fixed, frames the whole path) or `follow`.
+* **Speed:** the model step is 50 ms, so `--fps 20` is real time and `--fps 10` half speed. A 10 s episode renders 200 frames in about 3-4 minutes with four models.
+* **Do not set `CUDA_VISIBLE_DEVICES`** for rendering: Kit then sees several graphics devices but one CUDA device and the RTX renderer fails (hangs). Pin the job with the three `--/...` flags instead; they are forwarded to Kit. Frames are written to `<out>/frames/<episode>` (kept with `--keep-frames`). Files written in the container are root-owned.
+* The replay is the real simulation: `render_log.json` reports the largest difference of position and velocity against the stored episode (0.0 for the tested episode), so rendering does not change the physics.
+* The wind arrow and the text give the wind **vector** (direction the air moves towards, azimuth from east towards north, elevation above the horizon). A drone that holds its path leans into the wind, so open-loop predictions that miss the aerodynamic force drift **against** the wind.

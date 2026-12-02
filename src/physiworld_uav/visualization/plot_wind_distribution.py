@@ -1,6 +1,6 @@
 """Distribution of the wind in a dataset: per time step, per episode, per role. Run INSIDE the container (needs numpy, matplotlib, h5py).
 
-    python -m physiworld_uav.visualization wind --dataset data/datasets/physiworld_pilot_v0.6.0 --out outputs/reports/wind_distribution
+    python -m physiworld_uav.visualization wind --dataset data/datasets/physiworld_pilot_v0.6.0 --out outputs/reports/datasets/physiworld_pilot_v0.6.0/wind_distribution
 
 Wind = environment/wind_applied_W (world frame, m/s) at the model rate (50 Hz). Writes figures/*.png and tables/*.csv."""
 from __future__ import annotations

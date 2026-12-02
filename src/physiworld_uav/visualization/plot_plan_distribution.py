@@ -1,6 +1,6 @@
 """Distribution plots of a planned or generated dataset, from its manifest only (no simulation, no HDF5).
 
-    python -m physiworld_uav.visualization plan --dataset data/datasets/physiworld_pilot_v7_v0.7.0 --out outputs/reports/data_distribution_v7
+    python -m physiworld_uav.visualization plan --dataset data/datasets/physiworld_pilot_v7_v0.7.0 --out outputs/reports/datasets/physiworld_pilot_v7_v0.7.0/plan_distribution
 
 Figures: 1 sizes per role; 2 wind speed (mean and peak per episode, by role group, with the ID / OOD limits) and direction; 3 vehicle
 (domain) factors, ID against OOD roles, one point per distinct vehicle; 4 scenarios, data type, wind profile and counterfactual modes;

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # After training: evaluate, cross-evaluate, analyse and build the report for two run sets. Run INSIDE the container.
 #
-#   scripts/post_training_report.sh                 # v05 (pilot v0.5.0) vs v06 (pilot v0.6.0), report in outputs/reports/training_compare_v05_v06
+#   scripts/post_training_report.sh                 # v05 (pilot v0.5.0) vs v06 (pilot v0.6.0), report in outputs/reports/comparisons/training_compare_v05_v06
 # Waits until all 16 runs have a summary.json (or WAIT=0 to skip the wait), then:
 #   1. scripts/eval_baselines.sh on each dataset with its own models, and the two cross-evaluations (v05 models on v06 data and back)
 #   2. evaluation.analysis regime / anchor / residual / shuffle for each tag on its dataset (JSON in outputs/eval/)
@@ -9,7 +9,7 @@
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 D5=data/datasets/physiworld_pilot_v0.5.0; D6=data/datasets/physiworld_pilot_v0.6.0
-OUTDIR="${OUTDIR:-outputs/reports/training_compare_v05_v06}"
+OUTDIR="${OUTDIR:-outputs/reports/comparisons/training_compare_v05_v06}"
 export HDF5_USE_FILE_LOCKING=FALSE OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}"
 if [ "${WAIT:-1}" = "1" ]; then
   while [ "$(ls outputs/experiments/v0[56]_*/summary.json 2>/dev/null | wc -l)" -lt 16 ]; do sleep 30; done

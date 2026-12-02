@@ -8,7 +8,7 @@
 #   - Python 3.10 environment with all dependencies
 #
 # Build:
-#   docker build -t isaac-sim-omnidrones:4.1.0 .
+#   docker build -t isaac-sim-omnidrones:4.1.0 -f docker/Dockerfile .
 #
 # Run:
 #   docker run --name isaac-sim --gpus all --network=host -it \
@@ -137,7 +137,7 @@ RUN chmod +x /opt/omnidrones_env/bin/activate_omnidrones
 # -----------------------------------------------------------------------------
 # Copy the noVNC entrypoint script
 # -----------------------------------------------------------------------------
-COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
 # -----------------------------------------------------------------------------

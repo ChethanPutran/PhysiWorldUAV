@@ -6,7 +6,7 @@ kinematic/physical consistency and coverage of the factors the model must genera
 
     python -m physiworld_uav.data.statistical_validator --dataset data/datasets/physiworld_pilot_v0.5.0
 
-Writes ``<out>/quality.json``, ``quality_report.md`` and PNG figures (default ``outputs/reports/<dataset>_quality``).
+Writes ``<out>/quality.json``, ``quality_report.md`` and PNG figures (default ``outputs/reports/datasets/<dataset>/quality``).
 Every check returns findings with a level: ``fail`` (the data is wrong), ``warn`` (look at it), ``info``, ``pass``.
 Thresholds are stated in the findings and in ``THRESHOLDS`` so they can be argued with.
 """
@@ -632,7 +632,7 @@ def main(argv=None) -> dict:
     p.add_argument("--out", type=Path, default=None)
     p.add_argument("--no-figures", action="store_true")
     a = p.parse_args(argv)
-    out = a.out or Path("outputs/reports") / f"{a.dataset.name}_quality"
+    out = a.out or Path("outputs/reports/datasets") / a.dataset.name / "quality"
     out.mkdir(parents=True, exist_ok=True)
     r = run_all(a.dataset)
     (out / "quality.json").write_text(json.dumps(r, indent=2, default=float))

@@ -2,7 +2,7 @@
 
     python -m physiworld_uav.visualization trajectories --dataset data/datasets/physiworld_pilot_v7_v0.7.0 \\
         --models b1 st_v07_b3_s0=outputs/experiments/st_v07_b3_s0/checkpoints/best.pt --roles test_id test_ood_magnitude test_ood_direction \\
-        --out outputs/reports/trajectories_v7
+        --out outputs/reports/datasets/physiworld_pilot_v7_v0.7.0/trajectories
 
 Each prediction is an open-loop rollout of ``--horizon`` steps started from the TRUE state at every ``--stride``-th step of the episode
 (so a figure shows how the model drifts from the truth over one horizon, many times, not one long rollout). Per episode one PNG:
