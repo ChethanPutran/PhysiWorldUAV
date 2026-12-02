@@ -34,3 +34,10 @@ credentials*.json
 .idea
 # report and slides are kept locally, not in git
 /report/
+
+report/
+# Hummingbird mesh parts and viewer (local reference only)
+/sim/
+
+# project documents are kept locally, not in git
+/docs/
